@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Storinghulp | Meulenbeld Klimaatservice</title>
+  <meta name="description" content="Storing aan warmtepomp, cv, hybride of airco? Doorloop de storingswizard: snelle checks, foutcode, en direct bellen of WhatsApp." />
+  <style>
+    :root{
+      --bg:#0b1220; --bg2:#050814; --card:#121a2b; --muted:#9fb0d0; --txt:#e9f0ff;
+      --acc:#4aa3ff; --ok:#2dd4bf; --warn:#fbbf24; --danger:#fb7185;
+      --line: rgba(154,180,222,.14);
+      --soft: rgba(255,255,255,.04);
+    }
+    *{ box-sizing:border-box; }
+    body{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--txt);
+      background:linear-gradient(180deg,var(--bg2),var(--bg));
+      min-height:100vh;
+    }
+    a{ color:inherit; }
+    .wrap{ max-width:1100px; margin:0 auto; padding:22px; padding-bottom:90px; }
+    .top{
+      display:flex; align-items:center; justify-content:space-between; gap:14px;
+      margin-bottom:14px;
+    }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px; }
+    .logo{
+      width:38px; height:38px; border-radius:14px;
+      display:grid; place-items:center;
+      background:rgba(74,163,255,.18); border:1px solid rgba(74,163,255,.35);
+      box-shadow:0 10px 28px rgba(0,0,0,.25);
+    }
+    .badge{ font-size:12px; font-weight:800; background:var(--ok); color:#001428; padding:6px 10px; border-radius:999px; }
+    .grid{
+      display:grid; grid-template-columns: 1.1fr .9fr; gap:14px;
+    }
+    @media (max-width: 920px){ .grid{ grid-template-columns:1fr; } }
+    .card{
+      background:rgba(18,26,43,.92); border:1px solid var(--line);
+      border-radius:18px; padding:16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+    }
+    h1{ margin:0 0 8px; font-size:30px; line-height:1.1; }
+    p{ margin:0 0 12px; color:var(--muted); }
+    .cta{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:12px 14px; border-radius:14px; text-decoration:none; font-weight:800;
+      border:1px solid rgba(255,255,255,.16); background:transparent;
+      cursor:pointer;
+    }
+    .btn.primary{ background:var(--acc); color:#001428; border-color:transparent; }
+    .btn.soft{ background:var(--soft); }
+    .btn:active{ transform: translateY(1px); }
+    .kpis{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:12px; }
+    @media (max-width: 700px){ .kpis{ grid-template-columns:1fr; } }
+    .kpi{ padding:12px; border-radius:16px; background:var(--soft); border:1px solid rgba(255,255,255,.10);}
+    .kpi b{ display:block; margin-bottom:4px; }
+    .pill{ display:inline-block; font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.18); color:var(--muted); }
+    .steps{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 2px; }
+    .stepDot{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:12px; font-weight:800; padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.14); color:var(--muted); background:transparent;
+    }
+    .stepDot.on{ color:var(--txt); background:rgba(74,163,255,.12); border-color:rgba(74,163,255,.28); }
+    .wizard{ margin-top:10px; }
+    .panel{ display:none; }
+    .panel.on{ display:block; }
+    .options{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width: 700px){ .options{ grid-template-columns:1fr; } }
+    .opt{
+      padding:12px; border-radius:16px; border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.03);
+      cursor:pointer;
+    }
+    .opt:hover{ border-color:rgba(74,163,255,.35); }
+    .opt b{ display:block; margin-bottom:4px; }
+    .opt span{ color:var(--muted); font-size:13px; }
+    .navRow{ display:flex; gap:10px; justify-content:space-between; margin-top:12px; flex-wrap:wrap; }
+    .list{ margin:0; padding:0; list-style:none; display:grid; gap:10px; }
+    .item{ padding:12px; border-radius:14px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.10); }
+    .item span{ color:var(--muted); display:block; margin-top:4px; font-size:14px; }
+    .danger{ color:var(--danger); font-weight:800; }
+    .form{ display:grid; gap:10px; }
+    label{ font-size:13px; color:var(--muted); }
+    input, select, textarea{
+      width:100%; padding:12px; border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.18); color:var(--txt);
+      outline:none;
+    }
+    textarea{ min-height:100px; resize:vertical; }
+    .row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width: 700px){ .row{ grid-template-columns:1fr; } }
+    .foot{ color:var(--muted); font-size:13px; margin-top:10px; }
+    /* Sticky spoedbar */
+    .sticky{
+      position:fixed; left:0; right:0; bottom:0; z-index:50;
+      background:rgba(8,12,25,.86); backdrop-filter: blur(10px);
+      border-top:1px solid rgba(255,255,255,.10);
+    }
+    .stickyInner{ max-width:1100px; margin:0 auto; padding:10px 16px; display:flex; gap:10px; align-items:center; justify-content:space-between; }
+    .sticky b{ font-size:13px; }
+    .sticky .note{ font-size:12px; color:var(--muted); }
+    .sticky .btn{ padding:10px 12px; border-radius:12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo">🔥</div>
+        <div>Meulenbeld Klimaatservice</div>
+      </div>
+      <div class="badge">Storingshulp • snel & duidelijk</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h1>Storing? Doorloop de storingswizard</h1>
+        <p>Kies je installatie en klacht. Je krijgt direct een checklist en je kunt daarna <b>bellen</b> of <b>WhatsAppen</b> met alle info alvast ingevuld.</p>
+
+        <div class="cta">
+          <a class="btn primary" id="btnCallTop" href="tel:0683066163">📞 Spoed: bel direct</a>
+          <a class="btn soft" id="btnWaTop" href="#">💬 WhatsApp</a>
+          <button class="btn soft" id="btnRestart" type="button">🔄 Opnieuw</button>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><b>Sneller geholpen</b><div class="foot">Stuur foutcode + foto typeplaatje</div></div>
+          <div class="kpi"><b>Checklist</b><div class="foot">Eerst 2 minuten zelf checken</div></div>
+          <div class="kpi"><b>Heldere afspraak</b><div class="foot">Info direct compleet in WhatsApp</div></div>
+        </div>
+
+        <div class="steps" aria-label="stappen">
+          <div class="stepDot on" id="dot1">1 • Installatie</div>
+          <div class="stepDot" id="dot2">2 • Klacht</div>
+          <div class="stepDot" id="dot3">3 • Checklist</div>
+          <div class="stepDot" id="dot4">4 • Contact</div>
+        </div>
+
+        <div class="wizard">
+          <!-- STEP 1 -->
+          <div class="panel on" id="step1">
+            <p><span class="pill">Stap 1</span> Welke installatie?</p>
+            <div class="options">
+              <div class="opt" data-device="Warmtepomp">
+                <b>Warmtepomp</b><span>Lucht/water, bodem, etc.</span>
+              </div>
+              <div class="opt" data-device="Hybride">
+                <b>Hybride systeem</b><span>Warmtepomp + CV-ketel</span>
+              </div>
+              <div class="opt" data-device="CV-ketel">
+                <b>CV-ketel</b><span>Geen warmte / warm water</span>
+              </div>
+              <div class="opt" data-device="Airco (split)">
+                <b>Airco (split)</b><span>Koelen/verwarmen, foutcode</span>
+              </div>
+            </div>
+
+            <div class="navRow">
+              <div></div>
+              <button class="btn primary" id="next1" type="button" disabled>Verder →</button>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="panel" id="step2">
+            <p><span class="pill">Stap 2</span> Wat is de klacht?</p>
+            <div class="options" id="issueOptions"></div>
+
+            <div class="navRow">
+              <button class="btn" id="back2" type="button">← Terug</button>
+              <button class="btn primary" id="next2" type="button" disabled>Checklist →</button>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="panel" id="step3">
+            <p><span class="pill">Stap 3</span> Checklist (2 minuten)</p>
+            <ul class="list" id="checklist"></ul>
+
+            <p class="foot"><span class="danger">Bij gaslucht:</span> gaskraan dicht, ramen open, geen schakelaars gebruiken, bel 112 of netbeheerder.</p>
+
+            <div class="navRow">
+              <button class="btn" id="back3" type="button">← Terug</button>
+              <button class="btn primary" id="next3" type="button">Contact →</button>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div class="panel" id="step4">
+            <p><span class="pill">Stap 4</span> Contact</p>
+            <div class="cta" style="margin-top:0;">
+              <a class="btn primary" href="tel:0683066163">📞 Bel 0683066163</a>
+              <a class="btn soft" id="btnWa" href="#">💬 WhatsApp met info</a>
+            </div>
+
+            <div class="card" style="margin-top:12px; padding:14px; background:rgba(255,255,255,.03); border-color:rgba(255,255,255,.10);">
+              <b>Of stuur een kort bericht:</b>
+              <p class="foot" style="margin:8px 0 0;">Dit formulier verstuurt via WhatsApp (geen mailserver nodig).</p>
+
+              <form class="form" id="form">
+                <div class="row">
+                  <div>
+                    <label>Naam</label>
+                    <input name="naam" placeholder="Uw naam" required />
+                  </div>
+                  <div>
+                    <label>Adres/plaats (optioneel)</label>
+                    <input name="adres" placeholder="Plaats / straat (optioneel)" />
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div>
+                    <label>Merk + type (optioneel)</label>
+                    <input name="merktype" placeholder="Bijv. Remeha / Intergas / Panasonic ..." />
+                  </div>
+                  <div>
+                    <label>Foutcode (optioneel)</label>
+                    <input name="foutcode" placeholder="Bijv. E10 / F.28 / ..." />
+                  </div>
+                </div>
+
+                <div>
+                  <label>Extra info (optioneel)</label>
+                  <textarea name="extra" placeholder="Bijv. sinds wanneer, wel/geen warm water, geluid, lekkage, etc."></textarea>
+                </div>
+
+                <button class="btn primary" type="submit">Verstuur via WhatsApp</button>
+              </form>
+
+              <div class="navRow">
+                <button class="btn" id="back4" type="button">← Terug</button>
+                <div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDE INFO -->
+      <div class="card">
+        <h2 style="margin:0 0 10px; font-size:20px;">Wat je alvast kunt klaarleggen</h2>
+        <ul class="list">
+          <li class="item"><b>Merk + type</b><span>Foto van typeplaatje is top.</span></li>
+          <li class="item"><b>Foutcode</b><span>Foto van display/regelaar.</span></li>
+          <li class="item"><b>Wat doet ‘ie?</b><span>Geen warmte, geen warm water, lawaai, lekkage, etc.</span></li>
+          <li class="item"><b>Wanneer begon het?</b><span>Na stroomuitval? Na onderhoud? Plots?</span></li>
+        </ul>
+
+        <div style="margin-top:14px;">
+          <h2 style="margin:0 0 10px; font-size:20px;">Snelle tips</h2>
+          <ul class="list">
+            <li class="item"><b>CV-druk</b><span>Meestal 1,5–2,0 bar. Te laag = bijvullen.</span></li>
+            <li class="item"><b>Reset max. 1x</b><span>Komt het terug? Niet blijven resetten.</span></li>
+            <li class="item"><b>Airco filters</b><span>Vuil filter = weinig vermogen / storingen.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky spoedbar -->
+  <div class="sticky" role="region" aria-label="Spoedbalk">
+    <div class="stickyInner">
+      <div>
+        <b>Spoed?</b> <span class="note">Bel direct voor snelle hulp.</span>
+      </div>
+      <a class="btn primary" href="tel:0683066163">📞 Bel nu</a>
+    </div>
+  </div>
+
+  <script>
+    // ===== Settings =====
+    const PHONE_TEL = "0683066163";
+    const PHONE_WA  = "31683066163"; // NL: 0 eraf + 31 ervoor
+
+    // ===== State =====
+    const state = {
+      device: null,
+      issue: null
+    };
+
+    // Issues per device (keuzes stap 2)
+    const ISSUE_MAP = {
+      "Warmtepomp": [
+        { key:"geen_warmte", title:"Geen warmte", desc:"Radiatoren/vloerverwarming blijft koud." },
+        { key:"geen_warm_water", title:"Geen warm water", desc:"Douche/keuken blijft koud of wisselt." },
+        { key:"foutcode", title:"Foutcode / storing", desc:"Display toont code of alarm." },
+        { key:"lawaai", title:"Lawaai / trillen", desc:"Ongewone geluiden, buitenunit." },
+        { key:"lekkage", title:"Lekkage", desc:"Water onder toestel/leidingen." }
+      ],
+      "Hybride": [
+        { key:"geen_warmte", title:"Geen warmte", desc:"Verwarming werkt niet (hybride)." },
+        { key:"geen_warm_water", title:"Geen warm water", desc:"Tapwater probleem." },
+        { key:"foutcode", title:"Foutcode / storing", desc:"Code op ketel of warmtepomp." },
+        { key:"wisselt", title:"Wisselt / pendelt", desc:"Systeem schakelt vreemd of vaak." },
+        { key:"druk_te_laag", title:"Druk te laag", desc:"CV-druk onder ~1,2 bar." }
+      ],
+      "CV-ketel": [
+        { key:"geen_warmte", title:"Geen warmte", desc:"Radiatoren blijven koud." },
+        { key:"geen_warm_water", title:"Geen warm water", desc:"Kraan/douche blijft koud." },
+        { key:"foutcode", title:"Foutcode / storing", desc:"Code/lampje op ketel." },
+        { key:"druk_te_laag", title:"Druk te laag", desc:"Manometer laag, bijvullen nodig." },
+        { key:"tikt", title:"Tikt / maakt lawaai", desc:"Geluid bij starten of branden." }
+      ],
+      "Airco (split)": [
+        { key:"koelt_niet", title:"Koelt niet", desc:"Blaast wel maar wordt niet koud." },
+        { key:"verwarmt_niet", title:"Verwarmt niet", desc:"Geen warme lucht in heat mode." },
+        { key:"foutcode", title:"Foutcode / knipperen", desc:"Code of knipperpatroon." },
+        { key:"lekkage", title:"Lekkage", desc:"Druppels binnenunit / leiding." },
+        { key:"stinkt", title:"Stank / schimmelgeur", desc:"Onderhoud/filters/drain." }
+      ]
+    };
+
+    // Baseline checklist (altijd)
+    const BASE_CHECKS = [
+      { t:"1) Stroom", s:"Groep/zekering aan? Aardlek niet uit? Stekker (indien aanwezig) goed?" },
+      { t:"2) Bediening", s:"Thermostaat/regelaar aan? Juiste stand? Batterijen ok? Geen 'vakantie' of 'uit'?" },
+      { t:"3) Noteer foutcode", s:"Foto van display/regelaar + typeplaatje (merk/type/serienr) helpt enorm." },
+      { t:"4) Reset max. 1x", s:"Maximaal één reset proberen. Komt storing terug? Niet blijven resetten." }
+    ];
+
+    function deviceSpecificChecks(device, issueKey){
+      const out = [];
+
+      // CV druk relevant voor veel systemen
+      if (device === "CV-ketel" || device === "Hybride" || issueKey === "druk_te_laag" || issueKey === "geen_warmte"){
+        out.push({ t:"CV-druk", s:"Controleer waterdruk: meestal 1,5–2,0 bar. Te laag = bijvullen (als je weet hoe)." });
+      }
+
+      if (device === "Warmtepomp" || device === "Hybride"){
+        out.push({ t:"Buitenunit vrij", s:"Geen bladeren/ijs/vuil tegen roosters. Laat ruimte rondom vrij." });
+      }
+
+      if (device === "Airco (split)"){
+        out.push({ t:"Filters binnenunit", s:"Filters eruit en schoon (stof = minder vermogen/storing). Laat drogen en terugplaatsen." });
+        out.push({ t:"Stand & setpoint", s:"Koelen: setpoint lager dan kamertemp. Verwarmen: setpoint hoger. Fan niet op 'auto' proberen." });
+        if (issueKey === "lekkage" || issueKey === "stinkt"){
+          out.push({ t:"Condensafvoer", s:"Kijk of de condensslang niet geknikt is en of er water wegloopt (verstopping mogelijk)." });
+        }
+      }
+
+      if (issueKey === "geen_warm_water"){
+        out.push({ t:"Warm water check", s:"Is het op meerdere kranen hetzelfde? Zo ja: probleem zit meestal in toestel, niet in kraan." });
+      }
+
+      if (issueKey === "lawaai"){
+        out.push({ t:"Lawaai check", s:"Komt het van binnen- of buitenunit? Zit er iets los? Trilt er een paneel of leiding?" });
+      }
+
+      if (issueKey === "lekkage"){
+        out.push({ t:"Lekkage check", s:"Maak foto’s. Zet toestel uit als het doorlekt en er risico is op schade." });
+      }
+
+      if (issueKey === "wisselt"){
+        out.push({ t:"Schakelen/penderen", s:"Noteer: gebeurt het bij koud weer, bij tapwater, of continu? Dit helpt diagnose." });
+      }
+
+      return out;
+    }
+
+    // ===== UI Helpers =====
+    const $ = (id) => document.getElementById(id);
+
+    function setStep(n){
+      ["step1","step2","step3","step4"].forEach((sid,i)=> $(sid).classList.toggle("on", i===n-1));
+      ["dot1","dot2","dot3","dot4"].forEach((did,i)=> $(did).classList.toggle("on", i===n-1));
+      // Update top WhatsApp link every time
+      updateWhatsAppLinks();
+    }
+
+    function renderIssues(device){
+      const list = ISSUE_MAP[device] || [];
+      const box = $("issueOptions");
+      box.innerHTML = "";
+      list.forEach(item=>{
+        const div = document.createElement("div");
+        div.className = "opt";
+        div.dataset.issue = item.key;
+        div.innerHTML = `<b>${item.title}</b><span>${item.desc}</span>`;
+        div.addEventListener("click", ()=>{
+          state.issue = item.key;
+          // mark selected
+          [...box.querySelectorAll(".opt")].forEach(x=>x.style.borderColor="rgba(255,255,255,.12)");
+          div.style.borderColor = "rgba(74,163,255,.45)";
+          $("next2").disabled = false;
+          updateWhatsAppLinks();
+        });
+        box.appendChild(div);
+      });
+    }
+
+    function renderChecklist(){
+      const ul = $("checklist");
+      ul.innerHTML = "";
+
+      const device = state.device;
+      const issue  = state.issue;
+
+      const items = [
+        ...BASE_CHECKS,
+        ...deviceSpecificChecks(device, issue),
+        { t:"Wat doorgeven", s:"Merk/type, foutcode, wanneer begonnen, wat werkt wel/niet. Voeg foto’s toe in WhatsApp." }
+      ];
+
+      items.forEach(it=>{
+        const li = document.createElement("li");
+        li.className = "item";
+        li.innerHTML = `<b>${it.t}</b><span>${it.s}</span>`;
+        ul.appendChild(li);
+      });
+    }
+
+    function buildMessage(extraFromForm){
+      const device = state.device || "-";
+      const issueKey = state.issue || "-";
+      const issueTitle = (ISSUE_MAP[device] || []).find(x=>x.key===issueKey)?.title || issueKey;
+
+      let msg =
+`Hoi Meulenbeld Klimaatservice, ik heb een storing.
+
+Installatie: ${device}
+Klacht: ${issueTitle}
+
+Merk/type: ${extraFromForm?.merktype || "-"}
+Foutcode: ${extraFromForm?.foutcode || "-"}
+Naam: ${extraFromForm?.naam || "-"}
+Adres/plaats: ${extraFromForm?.adres || "-"}
+Extra: ${extraFromForm?.extra || "-"}
+
+Ik kan foto's meesturen van display/typeplaatje.`;
+
+      return msg;
+    }
+
+    function waUrl(text){
+      return `https://wa.me/${PHONE_WA}?text=${encodeURIComponent(text)}`;
+    }
+
+    function updateWhatsAppLinks(){
+      // default message without form details
+      const msg = buildMessage(null);
+      const url = waUrl(msg);
+      $("btnWa").href = url;
+      $("btnWaTop").href = url;
+    }
+
+    function resetAll(){
+      state.device = null;
+      state.issue = null;
+      $("next1").disabled = true;
+      $("next2").disabled = true;
+      $("issueOptions").innerHTML = "";
+      $("checklist").innerHTML = "";
+      $("form").reset();
+      setStep(1);
+      updateWhatsAppLinks();
+    }
+
+    // ===== Wire up Step 1 device selection =====
+    document.querySelectorAll("[data-device]").forEach(el=>{
+      el.addEventListener("click", ()=>{
+        state.device = el.dataset.device;
+        // mark selected
+        document.querySelectorAll("[data-device]").forEach(x=>x.style.borderColor="rgba(255,255,255,.12)");
+        el.style.borderColor = "rgba(74,163,255,.45)";
+        $("next1").disabled = false;
+        updateWhatsAppLinks();
+      });
+    });
+
+    $("next1").addEventListener("click", ()=>{
+      renderIssues(state.device);
+      $("next2").disabled = true;
+      setStep(2);
+    });
+
+    $("back2").addEventListener("click", ()=> setStep(1));
+    $("next2").addEventListener("click", ()=>{
+      renderChecklist();
+      setStep(3);
+    });
+
+    $("back3").addEventListener("click", ()=> setStep(2));
+    $("next3").addEventListener("click", ()=> setStep(4));
+
+    $("back4").addEventListener("click", ()=> setStep(3));
+
+    $("btnRestart").addEventListener("click", resetAll);
+
+    // Form -> WhatsApp with details
+    $("form").addEventListener("submit", (e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      const msg = buildMessage(data);
+      window.location.href = waUrl(msg);
+    });
+
+    // Init
+    resetAll();
+  </script>
+</body>
+</html>
